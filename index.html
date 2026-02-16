@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>徐州工程学院 · 学生二手交易平台（极简版）</title>
+    <style>
+        /* ===== 全局重置 & 字体 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f9fe;  /* 柔和的蓝色背景 */
+            color: #1e2f4e;
+            line-height: 1.5;
+            scroll-behavior: smooth;    /* 平滑滚动，导航锚点更舒适 */
+        }
+
+        /* ===== 主容器 — 响应式宽度 ===== */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== 顶部导航栏 (蓝色系主色调) ===== */
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 16px 28px;
+            margin: 20px 0 30px;
+            border-radius: 40px;
+            box-shadow: 0 6px 16px rgba(30, 64, 175, 0.06);
+            border: 1px solid rgba(41, 112, 255, 0.12);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            color: #0a4b8c;             /* 深蓝稳重的校方感 */
+            display: flex;
+            align-items: center;
+        }
+        .logo span {
+            background: #eef6ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #0369a1;
+            margin-left: 10px;
+            font-weight: 400;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #1e3a6b;
+            font-weight: 500;
+            font-size: 1.05rem;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .nav-links a:hover {
+            border-bottom-color: #2f7fc9;
+            color: #005c99;
+        }
+
+        /* ===== 卡片通用样式 (圆角+浅阴影) ===== */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 26px 28px;
+            box-shadow: 0 10px 22px -8px rgba(0, 70, 150, 0.08);
+            border: 1px solid rgba(0, 112, 243, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 18px 30px -8px rgba(18, 79, 158, 0.12);
+        }
+
+        /* ===== 发布区表单 ===== */
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e4b6e;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        input, textarea {
+            border: 1px solid #d4e2f0;
+            border-radius: 18px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            background-color: #fafcff;
+            transition: 0.2s;
+            outline: none;
+        }
+        input:focus, textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+            background-color: white;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background-color: #d9eafb;
+            color: #004e8c;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background: #1e6eb5;        /* 主蓝 */
+            color: white;
+            box-shadow: 0 6px 14px rgba(30,110,181,0.2);
+        }
+        .btn-primary:hover {
+            background: #0f5593;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30,110,181,0.25);
+        }
+        .btn-outline {
+            background: white;
+            border: 1.5px solid #1e6eb5;
+            color: #1e6eb5;
+        }
+        .btn-outline:hover {
+            background: #ecf3fd;
+            border-color: #0f5593;
+        }
+
+        /* ===== 商品网格 (卡片式响应) ===== */
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 650;
+            margin: 48px 0 16px 0;
+            color: #0a3a5c;
+            letter-spacing: -0.3px;
+            border-left: 12px solid #2580c4;
+            padding-left: 24px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-bottom: 50px;
+        }
+
+        /* 商品卡片 */
+        .product-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px 22px 24px;
+            box-shadow: 0 10px 20px -6px rgba(20, 70, 120, 0.06);
+            border: 1px solid #ebf3fc;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+        .product-card:hover {
+            border-color: #b3d6ff;
+            box-shadow: 0 20px 28px -10px rgba(27, 99, 172, 0.14);
+        }
+
+        .product-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0c4e75;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .product-price {
+            font-weight: 700;
+            color: #1e6eb5;
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: baseline;
+        }
+        .product-price::before {
+            content: "¥";
+            margin-right: 4px;
+            font-size: 1.1rem;
+            color: #2a7ec1;
+        }
+        .product-desc {
+            color: #3a4f62;
+            background: #f3f9ff;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 12px 0 14px;
+            font-size: 0.96rem;
+            border-left: 4px solid #69a9e0;
+        }
+        .product-contact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2c5f7e;
+            font-weight: 500;
+            background: #ecf5fc;
+            padding: 10px 16px;
+            border-radius: 40px;
+            width: fit-content;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .product-time {
+            color: #6c7f8f;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-top: 1px dashed #c7dbe8;
+            margin-top: 10px;
+            padding-top: 16px;
+        }
+        .empty-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 40px;
+            color: #6585a0;
+            font-size: 1.2rem;
+            border: 2px dashed #b1d3f0;
+        }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            background: #0e304c;
+            color: #cfdfed;
+            padding: 36px 28px;
+            border-radius: 40px 40px 0 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+        .footer p {
+            margin: 8px 0;
+            font-size: 0.98rem;
+        }
+        .footer a {
+            color: #b3dcff;
+            text-decoration: none;
+        }
+        .footer .copyright {
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        .footer .disclaimer {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            border-top: 1px solid #2e577a;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        /* ===== 响应式细节 (手机平板) ===== */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 20px;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .logo {
+                font-size: 1.3rem;
+            }
+            .section-title {
+                font-size: 1.6rem;
+                padding-left: 16px;
+            }
+            .container {
+                padding: 0 18px;
+            }
+            .btn {
+                padding: 12px 24px;
+                width: 100%;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .nav-links {
+                justify-content: flex-start;
+                gap: 18px;
+            }
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 小点缀：清爽蓝调分割 */
+        hr {
+            border: 1px solid #cce3f0;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 徐州工程学院 二手交易平台 (极简版) -->
+    <!-- 整个页面纯前端，发布商品临时存储于内存，刷新即重置 -->
+
+    <!-- 主容器（包裹除底部外内容） -->
+    <div class="container">
+        <!-- ===== 导航栏 ===== -->
+        <nav class="navbar">
+            <div class="logo">
+                🎓 徐州工程学院 <span>二手交易</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">首页</a></li>
+                <li><a href="#publish-section">发布商品</a></li>   <!-- 锚点跳转至发布区 -->
+                <li><a href="#product-lists">我的发布</a></li>     <!-- 实际展示全部商品，简洁统一 -->
+                <li><a href="#footer">联系我们</a></li>
+            </ul>
+        </nav>
+
+        <!-- ===== 发布商品模块 ===== -->
+        <section id="publish-section" class="card" style="margin-bottom: 20px;">
+            <h2 style="color: #0a558a; margin-bottom: 28px; font-size: 1.9rem; font-weight: 650; border-bottom: 4px solid #9dc6e7; padding-bottom: 12px;">📮 发布闲置 · 轻松出二手</h2>
+            
+            <!-- 表单区域 (无后端，仅前端演示) -->
+            <div class="form-group">
+                <label for="prodName">商品名称</label>
+                <input type="text" id="prodName" placeholder="例：高等数学（同济版）、山地车..." autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="prodPrice">商品价格</label>
+                <input type="text" id="prodPrice" placeholder="例如 25元 / 免费送 / 可小刀" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="prodDesc">商品描述</label>
+                <textarea id="prodDesc" placeholder="成色、交易地点、使用情况… 尽量详细哦"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="prodContact">联系方式（QQ / 微信）</label>
+                <input type="text" id="prodContact" placeholder="微信号 / QQ号 即可" autocomplete="off">
+            </div>
+
+            <!-- 双按钮：发布 + 清空表单 -->
+            <div class="button-group">
+                <button id="publishBtn" class="btn btn-primary">✅ 发布商品</button>
+                <button id="clearBtn" class="btn btn-outline">🔄 清空表单</button>
+            </div>
+            <p style="margin-top: 18px; font-size: 0.85rem; color: #658097;"><span style="background: #e6f2ff; padding: 4px 14px; border-radius: 20px;">⏱️ 发布后临时显示，刷新页面即消失（纯前端演示）</span></p>
+        </section>
+
+        <!-- ===== 商品展示区 ===== -->
+        <h2 id="product-lists" class="section-title">🛒 最新发布 · 先到先得</h2>
+        <!-- 商品卡片网格容器 —— 动态渲染JS将填充此处 -->
+        <div id="productGrid" class="product-grid">
+            <!-- JS会动态渲染卡片，初始加载会由JS填入示例商品 -->
+        </div>
+    </div> <!-- .container 结束 -->
+
+    <!-- ===== 页脚 ===== -->
+    <footer id="footer" class="footer">
+        <p class="copyright">© 徐州工程学院 · 学生自用二手交易平台（极简版）</p>
+        <p style="font-size: 1.1rem;">🧑‍🎓 校园集市 · 诚信流转</p>
+        <p class="disclaimer">⚠️ 免责提示：本平台仅为学生自用，交易请谨慎，建议线下当面交易，注意核实身份。</p>
+        <p style="margin-top: 24px; opacity: 0.7;">—— 清爽蓝色 · 只为徐工学子 ——</p>
+    </footer>
+
+    <script>
+        // ====================================================
+        // 徐州工程学院 二手交易平台（极简纯前端）
+        // 功能：发布商品 / 实时渲染卡片 / 非空验证 / 清空表单
+        // 数据存储：内存数组 products （刷新即重置）
+        // 作者：校园极简版 · 适合学生学习
+        // ====================================================
+
+        (function() {
+            "use strict";
+
+            // ---------- 1. 全局商品数组 (最新发布排在前面，新商品unshift) ----------
+            let products = [];
+
+            // ---------- 2. 获取DOM元素 ----------
+            const productGrid = document.getElementById('productGrid');
+            const nameInput = document.getElementById('prodName');
+            const priceInput = document.getElementById('prodPrice');
+            const descInput = document.getElementById('prodDesc');
+            const contactInput = document.getElementById('prodContact');
+            const publishBtn = document.getElementById('publishBtn');
+            const clearBtn = document.getElementById('clearBtn');
+
+            // ---------- 3. 辅助函数：生成当前时间字符串 (格式: 2025-04-07 14:30) ----------
+            function getCurrentFormattedTime() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                return `${year}-${month}-${day} ${hours}:${minutes}`;
+            }
+
+            // ---------- 4. 渲染商品卡片 (根据products数组) ----------
+            function renderProducts() {
+                // 清空网格，准备重绘
+                productGrid.innerHTML = '';
+
+                // 如果数组为空，显示友好的空状态
+                if (products.length === 0) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'empty-message';
+                    emptyDiv.textContent = '✨ 当前暂无二手商品，快来发布第一条吧！';
+                    productGrid.appendChild(emptyDiv);
+                    return;
+                }
+
+                // 遍历数组，每件商品生成一个卡片 (最新数据在索引0，自动排最前)
+                products.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+
+                    // ----- 商品名称 -----
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'product-name';
+                    nameEl.textContent = item.name || '未命名';
+                    
+                    // ----- 价格 （加上¥前缀, 保留原始输入）-----
+                    const priceEl = document.createElement('div');
+                    priceEl.className = 'product-price';
+                    // 使用textContent 避免XSS，内容直接显示用户输入价格
+                    priceEl.textContent = item.price || '0';
+                    
+                    // ----- 描述 （用特殊背景框）-----
+                    const descEl = document.createElement('div');
+                    descEl.className = 'product-desc';
+                    descEl.textContent = item.description || '无描述';
+                    
+                    // ----- 联系方式 (QQ/微信) 小标签风格-----
+                    const contactEl = document.createElement('div');
+                    contactEl.className = 'product-contact';
+                    contactEl.innerHTML = `📱 ${item.contact || '未填写'}`;  // 这里innerHTML安全，无用户输入变量，但contact已转义？用textContent更安全
+                    // 使用textContent重置，避免任何注入
+                    contactEl.textContent = `📱 ${item.contact || '未填写'}`; 
+                    
+                    // ----- 发布时间 -----
+                    const timeEl = document.createElement('div');
+                    timeEl.className = 'product-time';
+                    timeEl.innerHTML = `🕒 发布时间: ${item.time || '未知'}`;
+
+                    // 将所有元素组装到卡片
+                    card.appendChild(nameEl);
+                    card.appendChild(priceEl);
+                    card.appendChild(descEl);
+                    card.appendChild(contactEl);
+                    card.appendChild(timeEl);
+
+                    productGrid.appendChild(card);
+                });
+            }
+
+            // ---------- 5. 添加新商品 (插入到数组头部，实现最新在前) ----------
+            function addProduct(name, price, description, contact) {
+                const newProduct = {
+                    name: name.trim(),
+                    price: price.trim(),
+                    description: description.trim(),
+                    contact: contact.trim(),
+                    time: getCurrentFormattedTime()   // 自动生成发布时间
+                };
+                // 最新发布放在最前面
+                products.unshift(newProduct);
+                // 重新渲染列表
+                renderProducts();
+            }
+
+            // ---------- 6. 清空表单输入 ----------
+            function clearForm() {
+                nameInput.value = '';
+                priceInput.value = '';
+                descInput.value = '';
+                contactInput.value = '';
+            }
+
+            // ---------- 7. 初始化示例商品 (让页面看起来丰富，展示卡片样式) ----------
+            function initSampleProducts() {
+                // 为了体现“最新发布排最前”，示例数据中较晚时间放在前面
+                const sample1 = {
+                    name: '高等数学 第七版',
+                    price: '18元',
+                    description: '上册+下册，笔记很少，考研出。校内自取',
+                    contact: 'QQ: 27149xxx',
+                    time: '2025-04-06 19:20'   // 较新
+                };
+                const sample2 = {
+                    name: '美利达 山地车',
+                    price: '360元',
+                    description: '95新，变速灵敏，毕业急出，送锁和车灯',
+                    contact: '微信: xzit_bike',
+                    time: '2025-04-03 11:05'
+                };
+                const sample3 = {
+                    name: '全新台灯 充电款',
+                    price: '29元',
+                    description: '白色，买来未拆封，不支持退货啦',
+                    contact: 'QQ: 8848xz',
+                    time: '2025-03-30 20:15'
+                };
+                // 插入示例，按时间倒序（最新在前）
+                products.push(sample1, sample2, sample3); // 先push再手动调整顺序，确保最新排前
+                // 重新排序：按照time字段从新到旧 (简单冒泡思路，但这里手动调整为sample1,sample2,sample3)
+                // 为了保险，直接重新构造数组顺序：sample1(sat) sample2 sample3 已符合要求
+                products = [sample1, sample2, sample3]; 
+                renderProducts();
+            }
+
+            // ---------- 8. 绑定发布按钮事件：非空验证 + 发布 + 清空表单 + 成功提示 ----------
+            function bindEvents() {
+                // 发布按钮点击
+                publishBtn.addEventListener('click', function() {
+                    // 获取各个输入框的值并去除前后空格
+                    const nameVal = nameInput.value.trim();
+                    const priceVal = priceInput.value.trim();
+                    const descVal = descInput.value.trim();
+                    const contactVal = contactInput.value.trim();
+
+                    // 非空判断 (所有字段均不能为空)
+                    if (!nameVal || !priceVal || !descVal || !contactVal) {
+                        alert('❌ 请完整填写商品信息（名称、价格、描述、联系方式）');
+                        return;
+                    }
+
+                    // 添加商品到数组（内部已 unshift 保证最新在前）
+                    addProduct(nameVal, priceVal, descVal, contactVal);
+
+                    // 发布成功提示
+                    alert('✅ 商品发布成功！已显示在下方列表 (临时存储)');
+
+                    // 清空表单 —— 发布后自动清空，提升体验
+                    clearForm();
+                });
+
+                // 清空按钮：直接将所有输入框置空，无任何验证
+                clearBtn.addEventListener('click', function() {
+                    clearForm();
+                });
+            }
+
+            // ---------- 9. 启动一切：放入示例商品 + 渲染 + 事件监听 ----------
+            initSampleProducts();  // 展示两个示例卡片，清晰可见
+            bindEvents();         // 绑定发布和清空
+        })();
+    </script>
+
+    <!-- 注：全部逻辑基于内存，刷新页面后新增商品消失，示例商品重新初始化 —— 完全符合“本地临时存储，刷新消失”需求 -->
+    <!-- 代码结构清晰，每部分均有注释，适合学生直接运行、修改学习 -->
+</body>
+</html>
