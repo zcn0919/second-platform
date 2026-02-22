@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>徐州工程学院二手交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8;
+            color: #1e2f4e;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== 卡片通用（圆角规整） ===== */
+        .card, .favorites, .navbar {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 35, 70, 0.08);
+            border: 1px solid #d9e6f2;
+            transition: box-shadow 0.2s;
+        }
+
+        /* ===== 导航栏（无校徽，纯文字） ===== */
+        .navbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 16px 28px;
+            margin: 20px 0 30px;
+            border-bottom: 3px solid #003366;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #003366;
+            letter-spacing: 1px;
+        }
+        .logo small {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #2d5a8c;
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #003366;
+            font-weight: 500;
+            font-size: 1.05rem;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .nav-links a:hover {
+            border-bottom-color: #003366;
+        }
+
+        /* ===== 收藏夹（校内地标：官网+教务处） ===== */
+        .favorites {
+            background: white;
+            padding: 20px 28px;
+            margin-bottom: 30px;
+            border-left: 8px solid #003366;
+        }
+        .favorites h2 {
+            font-size: 1.5rem;
+            color: #003366;
+            margin-bottom: 16px;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .fav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 30px;
+            align-items: center;
+        }
+        .fav-links a {
+            background: #eaf0f8;
+            padding: 10px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            color: #003366;
+            font-weight: 550;
+            border: 1px solid #b9d1e9;
+            transition: 0.15s;
+            font-size: 1.05rem;
+        }
+        .fav-links a:hover {
+            background: #d1e2f5;
+            border-color: #003366;
+            transform: translateY(-1px);
+        }
+
+        /* ===== 发布表单 ===== */
+        .form-group {
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #003366;
+            margin-bottom: 6px;
+        }
+        input, textarea, .file-input {
+            border: 1px solid #cbdae9;
+            border-radius: 12px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            background-color: #f9fcff;
+            transition: 0.2s;
+            outline: none;
+        }
+        input:focus, textarea:focus, .file-input:focus {
+            border-color: #003366;
+            box-shadow: 0 0 0 3px rgba(0,51,102,0.1);
+            background-color: white;
+        }
+        .file-input {
+            padding: 10px 20px;
+            background-color: white;
+        }
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: #003366;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,51,102,0.2);
+        }
+        .btn-primary:hover {
+            background: #002244;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: white;
+            border: 1.5px solid #003366;
+            color: #003366;
+        }
+        .btn-outline:hover {
+            background: #eaf0f8;
+        }
+
+        /* ===== 商品网格 ===== */
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 650;
+            margin: 48px 0 20px 0;
+            color: #003366;
+            border-left: 8px solid #003366;
+            padding-left: 20px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0,51,102,0.06);
+            border: 1px solid #dae5f0;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s;
+        }
+        .product-card:hover {
+            border-color: #003366;
+            box-shadow: 0 12px 24px -8px rgba(0,51,102,0.15);
+        }
+        .product-card.sold {
+            opacity: 0.65;
+            background: #f4f8fc;
+            filter: grayscale(0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #dde9f5;
+            border-bottom: 1px solid #c0d4e8;
+        }
+
+        .product-info {
+            padding: 20px 22px 0;
+        }
+
+        .product-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #002b55;
+            margin-bottom: 8px;
+        }
+        .product-price {
+            font-weight: 700;
+            color: #003366;
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: baseline;
+        }
+        .product-price::before {
+            content: "¥";
+            margin-right: 4px;
+            font-size: 1.1rem;
+            color: #1f5090;
+        }
+        .product-desc {
+            color: #2d4259;
+            background: #f0f7ff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin: 12px 0 14px;
+            font-size: 0.96rem;
+            border-left: 4px solid #003366;
+        }
+        .product-contact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f4a74;
+            font-weight: 500;
+            background: #eaf2fb;
+            padding: 10px 16px;
+            border-radius: 30px;
+            width: fit-content;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .product-time {
+            color: #5a6f82;
+            font-size: 0.85rem;
+            border-top: 1px dashed #b8cee4;
+            margin-top: 12px;
+            padding: 16px 22px 8px;
+        }
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 22px 18px;
+        }
+        .btn-sold {
+            background: #4d6b8f;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-sold:hover {
+            background: #1f4468;
+        }
+        .sold-badge {
+            background: #b0c2d6;
+            color: #002b4d;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .empty-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 16px;
+            color: #4f6f8f;
+            font-size: 1.2rem;
+            border: 2px dashed #9bb7d4;
+        }
+
+        /* ===== 键盘布局（保留） ===== */
+        .keyboard-section {
+            margin: 30px 0 20px;
+        }
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 14px;
+            background: #e2edf9;
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid #b8cde0;
+        }
+        .key-item {
+            background: white;
+            border-radius: 16px;
+            padding: 14px 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #003366;
+            box-shadow: 0 4px 8px rgba(0,51,102,0.04);
+            border: 1px solid #c7d8ea;
+        }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            background: #002b4d;
+            color: #cfdfed;
+            padding: 36px 28px;
+            border-radius: 24px 24px 0 0;
+            margin-top: 40px;
+            text-align: center;
+            border-top: 4px solid #89a9cc;
+        }
+        .footer p {
+            margin: 8px 0;
+            font-size: 0.98rem;
+        }
+        .footer .copyright {
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        .footer .disclaimer {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            border-top: 1px solid #2e577a;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+        .footer a {
+            color: #b3dcff;
+            text-decoration: none;
+        }
+
+        /* ===== 响应式 ===== */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 20px;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 20px;
+            }
+            .logo {
+                font-size: 1.3rem;
+            }
+            .section-title {
+                font-size: 1.6rem;
+            }
+            .container {
+                padding: 0 18px;
+            }
+            .btn {
+                padding: 12px 24px;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏：无校徽，纯文字，深蓝主色 -->
+        <nav class="navbar">
+            <div class="logo">
+                徐州工程学院
+                <small>二手交易平台</small>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">首页</a></li>
+                <li><a href="#publish-section">发布商品</a></li>
+                <li><a href="#product-lists">我的发布</a></li>
+                <li><a href="#footer">使用指南</a></li>
+            </ul>
+        </nav>
+
+        <!-- 收藏夹：学校官网 + 教务处 -->
+        <div class="favorites">
+            <h2>📌 校内直达</h2>
+            <div class="fav-links">
+                <a href="https://www.xzit.edu.cn/" target="_blank">徐州工程学院官网</a>
+                <a href="http://218.3.178.51/jwglxt" target="_blank">教务处</a>
+                <span style="color:#4d6f8f; margin-left:10px;">⚡ 常用链接</span>
+            </div>
+        </div>
+
+        <!-- 发布商品模块（带图片上传） -->
+        <section id="publish-section" class="card">
+            <h2 style="color: #003366; margin-bottom: 28px; font-size: 1.9rem; font-weight: 650; border-bottom: 3px solid #003366; padding-bottom: 12px;">📮 发布闲置</h2>
+            
+            <div class="form-group">
+                <label for="prodName">商品名称</label>
+                <input type="text" id="prodName" placeholder="例：高等数学（同济版）、山地车..." autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="prodPrice">商品价格</label>
+                <input type="text" id="prodPrice" placeholder="例如 25元 / 免费送 / 可小刀" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="prodDesc">商品描述</label>
+                <textarea id="prodDesc" placeholder="成色、交易地点、使用情况… 尽量详细哦"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="prodContact">联系方式（QQ/微信）</label>
+                <input type="text" id="prodContact" placeholder="微信号 / QQ号 即可" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="prodImage">商品图片（可选，拍照或从相册选择）</label>
+                <input type="file" id="prodImage" accept="image/*" class="file-input">
+            </div>
+
+            <div class="button-group">
+                <button id="publishBtn" class="btn btn-primary">✅ 发布商品</button>
+                <button id="clearBtn" class="btn btn-outline">🔄 清空表单</button>
+            </div>
+        </section>
+
+        <!-- 商品展示列表 -->
+        <h2 id="product-lists" class="section-title">🛒 最新发布 · 先到先得</h2>
+        <div id="productGrid" class="product-grid"></div>
+
+        <!-- 键盘布局（保留） -->
+        <div class="keyboard-section">
+            <div class="keyboard-grid">
+                <div class="key-item">1</div><div class="key-item">2</div><div class="key-item">3</div>
+                <div class="key-item">4</div><div class="key-item">5</div><div class="key-item">6</div>
+                <div class="key-item">7</div><div class="key-item">8</div><div class="key-item">9</div>
+                <div class="key-item">0</div><div class="key-item">⌫</div><div class="key-item">↵</div>
+            </div>
+        </div>
+    </div>
+
+    <footer id="footer" class="footer">
+        <p class="copyright">© 徐州工程学院 · 学生自用二手交易平台</p>
+        <p style="font-size: 1.1rem;">🧑‍🎓 校园集市 · 诚信流转</p>
+        <p class="disclaimer">⚠️ 免责提示：本平台仅为学生自用，交易请谨慎，建议线下当面交易，注意核实身份。</p>
+        <p style="margin-top: 24px; opacity: 0.7;"></p>
+    </footer>
+
+    <script>
+        (function() {
+            // 从 localStorage 加载数据，如果没有则返回默认示例数据（带 sold 字段）
+            function loadProducts() {
+                const stored = localStorage.getItem('xzit_secondhand_products');
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch (e) {
+                        console.error('解析存储数据失败', e);
+                    }
+                }
+                // 默认示例数据
+                return [
+                    {
+                        name: '高等数学 第七版',
+                        price: '18元',
+                        description: '上册+下册，笔记很少，考研出。校内自取',
+                        contact: 'QQ: 27149xxx',
+                        time: '2025-04-06 19:20',
+                        imageData: null,
+                        sold: false
+                    },
+                    {
+                        name: '美利达 山地车',
+                        price: '360元',
+                        description: '95新，变速灵敏，毕业急出，送锁和车灯',
+                        contact: '微信: xzit_bike',
+                        time: '2025-04-03 11:05',
+                        imageData: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%233b82f6\'/%3E%3Ctext x=\'20\' y=\'55\' font-family=\'Arial\' font-size=\'14\' fill=\'white\'%3E🚲 山地车%3C/text%3E%3C/svg%3E',
+                        sold: false
+                    },
+                    {
+                        name: '全新台灯 充电款',
+                        price: '29元',
+                        description: '白色，买来未拆封，不支持退货啦',
+                        contact: 'QQ: 8848xz',
+                        time: '2025-03-30 20:15',
+                        imageData: null,
+                        sold: false
+                    }
+                ];
+            }
+
+            // 保存数据到 localStorage
+            function saveProducts() {
+                localStorage.setItem('xzit_secondhand_products', JSON.stringify(products));
+            }
+
+            let products = loadProducts();
+
+            const productGrid = document.getElementById('productGrid');
+            const nameInput = document.getElementById('prodName');
+            const priceInput = document.getElementById('prodPrice');
+            const descInput = document.getElementById('prodDesc');
+            const contactInput = document.getElementById('prodContact');
+            const imageInput = document.getElementById('prodImage');
+            const publishBtn = document.getElementById('publishBtn');
+            const clearBtn = document.getElementById('clearBtn');
+
+            function getCurrentFormattedTime() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                return `${year}-${month}-${day} ${hours}:${minutes}`;
+            }
+
+            function markAsSold(index) {
+                if (products[index] && !products[index].sold) {
+                    products[index].sold = true;
+                    saveProducts();
+                    renderProducts();
+                }
+            }
+
+            function renderProducts() {
+                productGrid.innerHTML = '';
+
+                if (products.length === 0) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'empty-message';
+                    emptyDiv.textContent = '✨ 当前暂无二手商品，快来发布第一条吧！';
+                    productGrid.appendChild(emptyDiv);
+                    return;
+                }
+
+                products.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card' + (item.sold ? ' sold' : '');
+
+                    const img = document.createElement('img');
+                    img.className = 'product-image';
+                    if (item.imageData) {
+                        img.src = item.imageData;
+                        img.alt = item.name;
+                    } else {
+                        img.style.background = '#d9e8f5';
+                        img.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23b8d6f0\'/%3E%3Ctext x=\'20\' y=\'55\' font-family=\'Arial\' font-size=\'14\' fill=\'%233f6b9c\'%3E暂无图片%3C/text%3E%3C/svg%3E';
+                    }
+
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'product-info';
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'product-name';
+                    nameEl.textContent = item.name;
+
+                    const priceEl = document.createElement('div');
+                    priceEl.className = 'product-price';
+                    priceEl.textContent = item.price;
+
+                    const descEl = document.createElement('div');
+                    descEl.className = 'product-desc';
+                    descEl.textContent = item.description;
+
+                    const contactEl = document.createElement('div');
+                    contactEl.className = 'product-contact';
+                    contactEl.textContent = `📱 ${item.contact}`;
+
+                    infoDiv.appendChild(nameEl);
+                    infoDiv.appendChild(priceEl);
+                    infoDiv.appendChild(descEl);
+                    infoDiv.appendChild(contactEl);
+
+                    const footerDiv = document.createElement('div');
+                    footerDiv.className = 'product-footer';
+
+                    const timeEl = document.createElement('div');
+                    timeEl.className = 'product-time';
+                    timeEl.innerHTML = `🕒 发布时间: ${item.time}`;
+
+                    if (item.sold) {
+                        const soldBadge = document.createElement('span');
+                        soldBadge.className = 'sold-badge';
+                        soldBadge.textContent = '✅ 已售出';
+                        footerDiv.appendChild(soldBadge);
+                    } else {
+                        const soldBtn = document.createElement('button');
+                        soldBtn.className = 'btn-sold';
+                        soldBtn.textContent = '标记已售出';
+                        soldBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            markAsSold(index);
+                        });
+                        footerDiv.appendChild(soldBtn);
+                    }
+
+                    card.appendChild(img);
+                    card.appendChild(infoDiv);
+                    card.appendChild(timeEl);
+                    card.appendChild(footerDiv);
+                    productGrid.appendChild(card);
+                });
+            }
+
+            function addProductWithImage(name, price, description, contact, imageFile) {
+                const processProduct = (imageData) => {
+                    const newProduct = {
+                        name: name.trim(),
+                        price: price.trim(),
+                        description: description.trim(),
+                        contact: contact.trim(),
+                        time: getCurrentFormattedTime(),
+                        imageData: imageData,
+                        sold: false
+                    };
+                    products.unshift(newProduct);
+                    saveProducts();
+                    renderProducts();
+                };
+
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => processProduct(e.target.result);
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    processProduct(null);
+                }
+            }
+
+            function clearForm() {
+                nameInput.value = '';
+                priceInput.value = '';
+                descInput.value = '';
+                contactInput.value = '';
+                imageInput.value = '';
+            }
+
+            function bindEvents() {
+                publishBtn.addEventListener('click', function() {
+                    const nameVal = nameInput.value.trim();
+                    const priceVal = priceInput.value.trim();
+                    const descVal = descInput.value.trim();
+                    const contactVal = contactInput.value.trim();
+                    const imageFile = imageInput.files[0];
+
+                    if (!nameVal || !priceVal || !descVal || !contactVal) {
+                        alert('❌ 请完整填写商品信息（名称、价格、描述、联系方式）');
+                        return;
+                    }
+
+                    addProductWithImage(nameVal, priceVal, descVal, contactVal, imageFile);
+                    alert('✅ 商品发布成功！已保存到本地，刷新页面不会丢失');
+
+                    clearForm();
+                });
+
+                clearBtn.addEventListener('click', clearForm);
+            }
+
+            renderProducts();
+            bindEvents();
+        })();
+    </script>
+</body>
+</html>
